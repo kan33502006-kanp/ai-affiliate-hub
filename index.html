@@ -326,6 +326,45 @@ async function loadProductsFromSupabase() {
 }
 
 
+async function loadDraftsFromSupabase() {
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('กรุณาเข้าสู่ระบบใหม่');
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('content_drafts')
+    .select('*, products(name)')
+    .eq('user_id', authData.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('โหลด Content ไม่สำเร็จ: ' + error.message);
+    return false;
+  }
+
+  drafts = data.map(d => ({
+    id: d.id,
+    productId: d.product_id,
+    product: d.products?.name || 'ไม่ระบุสินค้า',
+    type: d.content_type || '',
+    title: d.title || '',
+    text: d.content || '',
+    hook: d.hook || '',
+    cta: d.cta || '',
+    hashtags: d.hashtags || '',
+    platform: d.platform || '',
+    status: d.status,
+    createdAt: d.created_at,
+    updatedAt: d.updated_at
+  }));
+
+  return true;
+}
+
 
 function save(){
  localStorage.setItem('drafts',JSON.stringify(drafts));
