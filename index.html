@@ -39,6 +39,13 @@ textarea{min-height:90px;resize:vertical}
 .tag{display:inline-block;padding:4px 8px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px}
 .hidden{display:none}
 footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
+main{max-width:1100px}
+.table-scroll{overflow-x:auto;margin-top:12px}
+.product-table{width:100%;border-collapse:collapse;min-width:650px;font-size:14px}
+.product-table th,.product-table td{padding:12px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
+.product-table th{background:#eff6ff;color:#172554;white-space:nowrap}
+.product-table td:nth-child(2){min-width:140px;overflow-wrap:anywhere}
+.table-btn{border:0;border-radius:6px;background:#e0e7ff;color:#172554;padding:8px;margin:3px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -124,6 +131,9 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 </div>
 <div class="card">
 <h3>รายการสินค้าของฉัน</h3>
+<input id="productSearch" placeholder="ค้นหาชื่อสินค้า" oninput="renderProductTable()">
+<label>แพลตฟอร์ม</label>
+<select id="productFilter" onchange="renderProductTable()"><option value="">ทุกแพลตฟอร์ม</option><option>Shopee</option><option>Lazada</option><option>TikTok Shop</option><option>Other</option></select>
 <div id="productList">ยังไม่มีสินค้า</div>
 
 <div id="editProductBox" class="card hidden">
@@ -153,7 +163,7 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 
   <button class="btn" onclick="updateProduct()">บันทึกการแก้ไข</button>
   <button class="btn btn2" onclick="cancelEdit()">ยกเลิก</button>
-</div>​
+</div>
 </div>
 </section>
 
@@ -177,7 +187,7 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 
 </main>
 
-<footer>AI Affiliate Hub · Personal Edition · Version 1.0</footer>
+<footer>AI Affiliate Hub · Personal Edition · Version 1.1</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -271,7 +281,7 @@ async function checkAuthSession() {
 
   
     
-let products=JSON.parse(localStorage.getItem('products')||'[]');
+let products=[];
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
 
 
@@ -312,12 +322,12 @@ async function loadProductsFromSupabase() {
   }));
 
   render();
+  return true;
 }
 
 
 
 function save(){
- localStorage.setItem('products',JSON.stringify(products));
  localStorage.setItem('drafts',JSON.stringify(drafts));
  render();
 }
@@ -421,19 +431,19 @@ async function addProduct() {
 
 
 function generateContent(){
- const id=Number(document.getElementById('productSelect').value);
- const p=products.find(x=>x.id===id);
+ const id=document.getElementById('productSelect').value;
+ const p=products.find(x=>String(x.id)===id);
  if(!p){alert('กรุณาเพิ่มสินค้าก่อน');return}
  const name=p.name;
  const detail=p.detail||'สินค้าที่น่าสนใจ';
- const price=p.price?' ราคา '+Number(p.price).toLocaleString()+' บาท':'';
+ const price=p.price != null?' ราคา '+Number(p.price).toLocaleString()+' บาท':'';
  const link=p.link||'[ใส่ลิงก์ Affiliate]';
 
  const types=[
  ['รีวิวแบบ Creator',`ช่วงนี้เจอ ${name} ที่น่าสนใจมาก 👀\n${detail}\n${price}\nใครกำลังมองหา ลองเข้าไปดูรายละเอียดก่อนได้เลย\n${link}\n\n#รีวิวสินค้า #Affiliate`],
  ['เล่าปัญหาและทางออก',`เคยเจอปัญหานี้กันไหม?\nถ้ากำลังมองหาตัวช่วย ลองดู ${name}\n${detail}\nรายละเอียดเพิ่มเติมอยู่ตรงนี้ 👇\n${link}`],
  ['แนว Viral / Hook',`เดี๋ยวนะ! ทำไมเพิ่งมาเจอสิ่งนี้ 😲\n${name}\n${detail}\nใครสนใจลองไปดูเองได้เลย\n${link}\n#ของดีบอกต่อ`],
- ['แนวให้ความรู้',`ก่อนเลือกซื้อ ${name} มีสิ่งที่ควรรู้!\n${detail}\nราคา${price||'โปรดตรวจสอบหน้าร้าน'}\nดูรายละเอียดสินค้าได้ที่\n${link}`],
+ ['แนวให้ความรู้',`ก่อนเลือกซื้อ ${name} มีสิ่งที่ควรรู้!\n${detail}\n${price||'โปรดตรวจสอบราคาหน้าร้าน'}\nดูรายละเอียดสินค้าได้ที่\n${link}`],
  ['แนว Storytelling',`ตอนแรกก็ไม่ได้คิดว่าจะสนใจสินค้าชิ้นนี้...\nแต่พอเห็น ${name} ก็อยากลองศึกษารายละเอียดดู\n${detail}\nใครสนใจลองดูข้อมูลเพิ่มเติมได้ที่นี่\n${link}`]
  ];
 
@@ -462,6 +472,22 @@ function removeDraft(id){
  save();
 }
 
+function renderProductTable() {
+ const q = document.getElementById('productSearch').value.trim().toLowerCase();
+ const filter = document.getElementById('productFilter').value;
+ const rows = products.filter(p => String(p.name).toLowerCase().includes(q) && (!filter || p.platform === filter));
+ const target = document.getElementById('productList');
+ target.innerHTML = `<p class="muted">แสดง ${rows.length} จาก ${products.length} รายการ</p><div class="table-scroll"><table class="product-table"><thead><tr><th>ลำดับ</th><th>ชื่อสินค้า</th><th>แพลตฟอร์ม</th><th>ราคา (บาท)</th><th>จัดการ</th></tr></thead><tbody></tbody></table></div>`;
+ const body = target.querySelector('tbody');
+ if (!rows.length) { body.innerHTML = '<tr><td colspan="5">ไม่พบสินค้า</td></tr>'; return; }
+ rows.forEach((p,i) => {
+   const tr = body.insertRow();
+   [i+1,p.name,p.platform,p.price == null ? 'ไม่ระบุ' : Number(p.price).toLocaleString('th-TH')].forEach(v => { tr.insertCell().textContent = v; });
+   const actions = tr.insertCell();
+   [['ดูข้อมูล',()=>alert([p.name,p.platform,p.price == null ? 'ไม่ระบุราคา' : p.price+' บาท',p.detail||'ไม่มีรายละเอียด',p.link||'ไม่มีลิงก์'].join('\n'))],['แก้ไข',()=>editProduct(p.id)],['สร้าง Content',()=>selectProduct(p.id)]].forEach(([label,fn])=>{const button=document.createElement('button');button.type='button';button.className='table-btn';button.textContent=label;button.onclick=fn;actions.appendChild(button);});
+ });
+}
+
 function render(){
  document.getElementById('totalProducts').textContent=products.length;
  document.getElementById('totalDrafts').textContent=drafts.length;
@@ -469,30 +495,7 @@ function render(){
  document.getElementById('totalApproved').textContent=drafts.filter(x=>x.status==='approved').length;
 
  
-document.getElementById('productList').innerHTML = products.length
-  ? products.map(p => `
-      <div class="item">
-        <b>${escapeHTML(p.name)}</b>
-        <p class="muted">
-          ${escapeHTML(p.platform)} ·
-          ${p.price ? Number(p.price).toLocaleString() + ' บาท' : 'ไม่ระบุราคา'}
-        </p>
-
-        <button class="btn btn2"
-          onclick="editProduct('${p.id}')">
-          ✏️ แก้ไขสินค้า
-        </button>
-
-        <button class="btn"
-          onclick="selectProduct('${p.id}')">
-          สร้าง Content
-        </button>
-      </div>
-    `).join('')
-  : 'ยังไม่มีสินค้า';
-
-
-
+renderProductTable();
 
  document.getElementById('productSelect').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
 
@@ -536,6 +539,10 @@ function editProduct(id) {
   });
 }
 
+
+function cancelEdit() {
+  document.getElementById("editProductBox").classList.add("hidden");
+}
 
 async function updateProduct() {
   const id = document.getElementById('editProductId').value;
@@ -645,9 +652,9 @@ async function updateProduct() {
 
   cancelEdit();
 
-  await loadProductsFromSupabase();
-
-  alert('แก้ไขสินค้าเรียบร้อยแล้ว');
+  const refreshed = await loadProductsFromSupabase();
+  if (refreshed) alert('แก้ไขสินค้าเรียบร้อยแล้ว');
+  else alert('บันทึกแล้ว แต่โหลดรายการใหม่ไม่สำเร็จ กรุณารีเฟรช');
 }
 
 
