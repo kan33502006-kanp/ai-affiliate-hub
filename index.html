@@ -125,6 +125,35 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 <div class="card">
 <h3>รายการสินค้าของฉัน</h3>
 <div id="productList">ยังไม่มีสินค้า</div>
+
+<div id="editProductBox" class="card hidden">
+  <h3>✏️ แก้ไขสินค้า</h3>
+
+  <input type="hidden" id="editProductId">
+
+  <label>ชื่อสินค้า</label>
+  <input id="editPname">
+
+  <label>แพลตฟอร์ม</label>
+  <select id="editPlatform">
+    <option value="Shopee">Shopee</option>
+    <option value="Lazada">Lazada</option>
+    <option value="TikTok Shop">TikTok Shop</option>
+    <option value="Other">อื่นๆ</option>
+  </select>
+
+  <label>ราคา</label>
+  <input id="editPrice" type="number">
+
+  <label>Affiliate Link</label>
+  <input id="editLink" type="url">
+
+  <label>รายละเอียดสินค้า</label>
+  <textarea id="editDetail"></textarea>
+
+  <button class="btn" onclick="updateProduct()">บันทึกการแก้ไข</button>
+  <button class="btn btn2" onclick="cancelEdit()">ยกเลิก</button>
+</div>​
 </div>
 </section>
 
