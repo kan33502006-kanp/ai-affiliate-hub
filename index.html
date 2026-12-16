@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Affiliate Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202536}
+header{background:#172554;color:white;padding:22px 18px}
+header h2{margin:0 0 6px}
+header p{margin:0;color:#cbd5e1;font-size:13px}
+nav{display:flex;gap:8px;padding:12px;background:white;overflow-x:auto}
+nav button{border:0;background:#eef2ff;padding:11px 15px;border-radius:9px;white-space:nowrap}
+nav button.active{background:#2563eb;color:white}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:white;border-radius:13px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #0000000a}
+h3{margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#eff6ff;padding:15px;border-radius:10px}
+.stat strong{display:block;font-size:25px;color:#2563eb}
+label{display:block;font-size:13px;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d6dbe5;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:90px;resize:vertical}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-size:15px;margin-top:13px}
+.btn2{background:#e2e8f0;color:#172554}
+.item{border:1px solid #e5e7eb;border-radius:10px;padding:13px;margin:10px 0}
+.muted{color:#64748b;font-size:13px}
+.content{white-space:pre-wrap;line-height:1.6;font-size:14px}
+.tag{display:inline-block;padding:4px 8px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px}
+.hidden{display:none}
+footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🚀 AI Affiliate Hub</h2>
+<p>Personal Affiliate Content Management System</p>
+</header>
+
+<nav>
+<button class="active" onclick="showTab('home',this)">Dashboard</button>
+<button onclick="showTab('products',this)">สินค้า</button>
+<button onclick="showTab('studio',this)">AI Studio</button>
+<button onclick="showTab('approval',this)">Approval</button>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="card">
+<h3>ภาพรวมระบบ</h3>
+<div class="stats">
+<div class="stat"><strong id="totalProducts">0</strong>สินค้า</div>
+<div class="stat"><strong id="totalDrafts">0</strong>Content</div>
+<div class="stat"><strong id="totalPending">0</strong>รออนุมัติ</div>
+<div class="stat"><strong id="totalApproved">0</strong>อนุมัติแล้ว</div>
+</div>
+</div>
+<div class="card">
+<h3>ยินดีต้อนรับ 👋</h3>
+<p>จัดการสินค้าและสร้าง Content Affiliate ได้ในที่เดียว</p>
+<p class="muted">เริ่มต้นด้วยการเพิ่มสินค้าของคุณ</p>
+<button class="btn" onclick="showTab('products')">+ เพิ่มสินค้าใหม่</button>
+</div>
+</section>
+
+<section id="products" class="hidden">
+<div class="card">
+<h3>📦 เพิ่มสินค้า</h3>
+<label>ชื่อสินค้า</label>
+<input id="pname" placeholder="เช่น หูฟัง Bluetooth">
+<label>แพลตฟอร์ม</label>
+<select id="platform">
+<option value="Shopee">Shopee</option>
+<option value="Lazada">Lazada</option>
+<option value="TikTok Shop">TikTok Shop</option>
+<option value="Other">อื่นๆ</option>
+</select>
+<label>ราคาสินค้า (บาท)</label>
+<input id="price" type="number" placeholder="เช่น 299">
+<label>ลิงก์ Affiliate</label>
+<input id="link" type="url" placeholder="วางลิงก์สินค้า">
+<label>รายละเอียดสินค้า / จุดเด่น</label>
+<textarea id="detail" placeholder="ระบุคุณสมบัติ จุดเด่น หรือข้อมูลจากภาพสินค้า"></textarea>
+<button class="btn" onclick="addProduct()">บันทึกสินค้า</button>
+</div>
+<div class="card">
+<h3>รายการสินค้าของฉัน</h3>
+<div id="productList">ยังไม่มีสินค้า</div>
+</div>
+</section>
+
+<section id="studio" class="hidden">
+<div class="card">
+<h3>✨ Content Studio</h3>
+<p class="muted">เลือกสินค้าที่ต้องการสร้าง Content</p>
+<select id="productSelect"></select>
+<button class="btn" onclick="generateContent()">สร้าง Content 5 รูปแบบ</button>
+<div id="generated"></div>
+</div>
+</section>
+
+<section id="approval" class="hidden">
+<div class="card">
+<h3>📋 Content Approval</h3>
+<p class="muted">ตรวจสอบและอนุมัติ Content ก่อนนำไปโพสต์</p>
+<div id="approvalList">ยังไม่มี Content รออนุมัติ</div>
+</div>
+</section>
+
+</main>
+
+<footer>AI Affiliate Hub · Personal Edition · Version 1.0</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
+
+function save(){
+ localStorage.setItem('products',JSON.stringify(products));
+ localStorage.setItem('drafts',JSON.stringify(drafts));
+ render();
+}
+
+function showTab(id,btn){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ render();
+}
+
+function addProduct(){
+ const name=document.getElementById('pname').value.trim();
+ const detail=document.getElementById('detail').value.trim();
+ if(!name){alert('กรุณากรอกชื่อสินค้า');return}
+ products.push({
+ id:Date.now(),
+ name,
+ platform:document.getElementById('platform').value,
+ price:document.getElementById('price').value,
+ link:document.getElementById('link').value,
+ detail
+ });
+ save();
+ document.getElementById('pname').value='';
+ document.getElementById('price').value='';
+ document.getElementById('link').value='';
+ document.getElementById('detail').value='';
+ alert('บันทึกสินค้าเรียบร้อย');
+}
+
+function generateContent(){
+ const id=Number(document.getElementById('productSelect').value);
+ const p=products.find(x=>x.id===id);
+ if(!p){alert('กรุณาเพิ่มสินค้าก่อน');return}
+ const name=p.name;
+ const detail=p.detail||'สินค้าที่น่าสนใจ';
+ const price=p.price?' ราคา '+Number(p.price).toLocaleString()+' บาท':'';
+ const link=p.link||'[ใส่ลิงก์ Affiliate]';
+
+ const types=[
+ ['รีวิวแบบ Creator',`ช่วงนี้เจอ ${name} ที่น่าสนใจมาก 👀\n${detail}\n${price}\nใครกำลังมองหา ลองเข้าไปดูรายละเอียดก่อนได้เลย\n${link}\n\n#รีวิวสินค้า #Affiliate`],
+ ['เล่าปัญหาและทางออก',`เคยเจอปัญหานี้กันไหม?\nถ้ากำลังมองหาตัวช่วย ลองดู ${name}\n${detail}\nรายละเอียดเพิ่มเติมอยู่ตรงนี้ 👇\n${link}`],
+ ['แนว Viral / Hook',`เดี๋ยวนะ! ทำไมเพิ่งมาเจอสิ่งนี้ 😲\n${name}\n${detail}\nใครสนใจลองไปดูเองได้เลย\n${link}\n#ของดีบอกต่อ`],
+ ['แนวให้ความรู้',`ก่อนเลือกซื้อ ${name} มีสิ่งที่ควรรู้!\n${detail}\nราคา${price||'โปรดตรวจสอบหน้าร้าน'}\nดูรายละเอียดสินค้าได้ที่\n${link}`],
+ ['แนว Storytelling',`ตอนแรกก็ไม่ได้คิดว่าจะสนใจสินค้าชิ้นนี้...\nแต่พอเห็น ${name} ก็อยากลองศึกษารายละเอียดดู\n${detail}\nใครสนใจลองดูข้อมูลเพิ่มเติมได้ที่นี่\n${link}`]
+ ];
+
+ const newDrafts=types.map(t=>({
+ id:Date.now()+Math.random(),
+ productId:p.id,
+ product:name,
+ type:t[0],
+ text:t[1],
+ status:'pending'
+ }));
+ drafts.push(...newDrafts);
+ save();
+ alert('สร้าง Content ตัวอย่าง 5 รูปแบบแล้ว');
+ showTab('approval');
+}
+
+function approve(id){
+ const d=drafts.find(x=>x.id===id);
+ if(d)d.status='approved';
+ save();
+}
+
+function removeDraft(id){
+ drafts=drafts.filter(x=>x.id!==id);
+ save();
+}
+
+function render(){
+ document.getElementById('totalProducts').textContent=products.length;
+ document.getElementById('totalDrafts').textContent=drafts.length;
+ document.getElementById('totalPending').textContent=drafts.filter(x=>x.status==='pending').length;
+ document.getElementById('totalApproved').textContent=drafts.filter(x=>x.status==='approved').length;
+
+ document.getElementById('productList').innerHTML=products.length?
+ products.map(p=>`<div class="item"><b>${escapeHTML(p.name)}</b><p class="muted">${escapeHTML(p.platform)} · ${p.price?Number(p.price).toLocaleString()+' บาท':'ไม่ระบุราคา'}</p><button class="btn btn2" onclick="selectProduct(${p.id})">สร้าง Content</button></div>`).join(''):'ยังไม่มีสินค้า';
+
+ document.getElementById('productSelect').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
+
+ document.getElementById('approvalList').innerHTML=drafts.length?
+ drafts.map(d=>`<div class="item">
+ <span class="tag">${escapeHTML(d.type)}</span>
+ <p><b>${escapeHTML(d.product)}</b></p>
+ <div class="content">${escapeHTML(d.text)}</div>
+ <p class="muted">สถานะ: ${d.status==='pending'?'รออนุมัติ':'อนุมัติแล้ว'}</p>
+ ${d.status==='pending'?`<button class="btn" onclick="approve(${d.id})">✓ อนุมัติ</button>`:''}
+ <button class="btn btn2" onclick="copyText(${d.id})">คัดลอก Content</button>
+ <button class="btn btn2" onclick="removeDraft(${d.id})">ลบ</button>
+ </div>`).join(''):'ยังไม่มี Content รออนุมัติ';
+}
+
+function selectProduct(id){
+ showTab('studio');
+ document.getElementById('productSelect').value=id;
+}
+
+function copyText(id){
+ const d=drafts.find(x=>x.id===id);
+ if(d)navigator.clipboard.writeText(d.text).then(()=>alert('คัดลอกแล้ว')).catch(()=>alert('ไม่สามารถคัดลอกได้'));
+}
+
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+render();
+</script>
+</body>
+</html>
