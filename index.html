@@ -184,7 +184,8 @@ async function loginUser() {
   document.body.classList.add('authenticated');
   document.getElementById('loginScreen').style.display = 'none';
   message.textContent = '';
-  render();
+
+  await loadProductsFromSupabase();
 }
 
 async function checkAuthSession() {
@@ -198,15 +199,17 @@ async function checkAuthSession() {
   if (data.session) {
     document.body.classList.add('authenticated');
     document.getElementById('loginScreen').style.display = 'none';
+
+    await loadProductsFromSupabase();
   } else {
     document.body.classList.remove('authenticated');
     document.getElementById('loginScreen').style.display = 'block';
   }
 }
 
-checkAuthSession();
 
-
+  
+    
 let products=JSON.parse(localStorage.getItem('products')||'[]');
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
 
