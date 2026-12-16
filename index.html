@@ -536,9 +536,120 @@ function editProduct(id) {
   });
 }
 
-function cancelEdit() {
-  document.getElementById('editProductBox').classList.add('hidden');
+
+async function updateProduct() {
+  const id = document.getElementById('editProductId').value;
+  const name = document.getElementById('editPname').value.trim();
+  const price = document.getElementById('editPrice').value;
+  const link = document.getElementById('editLink').value.trim();
+  const detail = document.getElementById('editDetail').value.trim();
+
+  const platformMap = {
+    "Shopee": "shopee",
+    "Lazada": "lazada",
+    "TikTok Shop": "other",
+    "Other": "other"
+  };
+
+  const platform = platformMap[
+    document.getElementById('editPlatform').value
+  ];
+
+  if (!name) {
+    alert('กรุณากรอกชื่อสินค้า');
+    return;
+  }
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('กรุณาเข้าสู่ระบบใหม่');
+    return;
+  }
+
+  const userId = authData.user.id;
+
+  const { data: updated, error: productError } =
+    await supabaseClient
+      .from('products')
+      .update({
+        name: name,
+        platform: platform,
+        price: price ? Number(price) : null,
+        description: detail || null
+      })
+      .eq('id', id)
+      .eq('user_id', userId)
+      .select('id')
+      .single();
+
+  if (productError || !updated) {
+    alert('แก้ไขสินค้าไม่สำเร็จ: ' +
+      (productError?.message || 'ไม่พบสินค้า'));
+    return;
+  }
+
+  const { data: existingLinks, error: readError } =
+    await supabaseClient
+      .from('affiliate_links')
+      .select('id')
+      .eq('product_id', id)
+      .eq('user_id', userId);
+
+  if (readError) {
+    alert('บันทึกสินค้าแล้ว แต่ตรวจสอบลิงก์ไม่สำเร็จ: ' + readError.message);
+    return;
+  }
+
+  let linkError = null;
+
+  if (link && existingLinks.length > 0) {
+    const result = await supabaseClient
+      .from('affiliate_links')
+      .update({
+        affiliate_url: link,
+        platform: platform
+      })
+      .eq('id', existingLinks[0].id)
+      .eq('user_id', userId);
+
+    linkError = result.error;
+
+  } else if (link) {
+    const result = await supabaseClient
+      .from('affiliate_links')
+      .insert({
+        user_id: userId,
+        product_id: id,
+        affiliate_url: link,
+        platform: platform
+      });
+
+    linkError = result.error;
+
+  } else if (existingLinks.length > 0) {
+    const result = await supabaseClient
+      .from('affiliate_links')
+      .delete()
+      .eq('product_id', id)
+      .eq('user_id', userId);
+
+    linkError = result.error;
+  }
+
+  if (linkError) {
+    alert('บันทึกสินค้าแล้ว แต่แก้ไขลิงก์ไม่สำเร็จ: ' + linkError.message);
+    return;
+  }
+
+  cancelEdit();
+
+  await loadProductsFromSupabase();
+
+  alert('แก้ไขสินค้าเรียบร้อยแล้ว');
 }
+
 
 
 function copyText(id){
