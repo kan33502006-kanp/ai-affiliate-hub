@@ -490,6 +490,34 @@ function selectProduct(id){
  document.getElementById('productSelect').value=id;
 }
 
+
+function editProduct(id) {
+  const p = products.find(x => String(x.id) === String(id));
+
+  if (!p) {
+    alert('ไม่พบข้อมูลสินค้า');
+    return;
+  }
+
+  document.getElementById('editProductId').value = p.id;
+  document.getElementById('editPname').value = p.name || '';
+  document.getElementById('editPlatform').value = p.platform || 'Other';
+  document.getElementById('editPrice').value = p.price ?? '';
+  document.getElementById('editLink').value = p.link || '';
+  document.getElementById('editDetail').value = p.detail || '';
+
+  document.getElementById('editProductBox').classList.remove('hidden');
+  document.getElementById('editProductBox').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+function cancelEdit() {
+  document.getElementById('editProductBox').classList.add('hidden');
+}
+
+
 function copyText(id){
  const d=drafts.find(x=>x.id===id);
  if(d)navigator.clipboard.writeText(d.text).then(()=>alert('คัดลอกแล้ว')).catch(()=>alert('ไม่สามารถคัดลอกได้'));
