@@ -210,6 +210,40 @@ checkAuthSession();
 let products=JSON.parse(localStorage.getItem('products')||'[]');
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
 
+
+async function loadProductsFromSupabase() {
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('กรุณาเข้าสู่ระบบใหม่');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('user_id', authData.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('โหลดสินค้าไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  products = data.map(p => ({
+    id: p.id,
+    name: p.name,
+    platform: p.platform,
+    price: p.price,
+    link: '',
+    detail: p.description || ''
+  }));
+
+  render();
+}
+
+
 function save(){
  localStorage.setItem('products',JSON.stringify(products));
  localStorage.setItem('drafts',JSON.stringify(drafts));
