@@ -256,7 +256,9 @@ async function loginUser() {
   document.getElementById('loginScreen').style.display = 'none';
   message.textContent = '';
 
-  await loadProductsFromSupabase();
+await loadProductsFromSupabase();
+await loadDraftsFromSupabase();
+render();
 }
 
 async function checkAuthSession() {
@@ -271,7 +273,9 @@ async function checkAuthSession() {
     document.body.classList.add('authenticated');
     document.getElementById('loginScreen').style.display = 'none';
 
-    await loadProductsFromSupabase();
+await loadProductsFromSupabase();
+await loadDraftsFromSupabase();
+render();
   } else {
     document.body.classList.remove('authenticated');
     document.getElementById('loginScreen').style.display = 'block';
