@@ -163,18 +163,49 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-// Test connection
-async function testSupabaseConnection() {
+
+async function loginUser() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const message = document.getElementById('loginMessage');
+
+  message.textContent = 'กำลังเข้าสู่ระบบ...';
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = 'เข้าสู่ระบบไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  document.body.classList.add('authenticated');
+  document.getElementById('loginScreen').style.display = 'none';
+  message.textContent = '';
+  render();
+}
+
+async function checkAuthSession() {
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
-    alert("Connection Error: " + error.message);
+    alert('ตรวจสอบ Session ไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  if (data.session) {
+    document.body.classList.add('authenticated');
+    document.getElementById('loginScreen').style.display = 'none';
   } else {
-    alert("Supabase Connection Successful!");
+    document.body.classList.remove('authenticated');
+    document.getElementById('loginScreen').style.display = 'block';
   }
 }
 
-testSupabaseConnection();
+checkAuthSession();
+
 
 let products=JSON.parse(localStorage.getItem('products')||'[]');
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
