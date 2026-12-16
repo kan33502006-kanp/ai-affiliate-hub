@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -76,7 +75,12 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 <button onclick="showTab('products',this)">สินค้า</button>
 <button onclick="showTab('studio',this)">AI Studio</button>
 <button onclick="showTab('approval',this)">Approval</button>
+
+<button type="button" onclick="logoutUser()">
+  ออกจากระบบ
+</button>
 </nav>
+
 
 <main>
 
@@ -163,6 +167,34 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+
+async function logoutUser() {
+  const confirmed = confirm('ต้องการออกจากระบบใช่หรือไม่?');
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('ออกจากระบบไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  // Clear data from page memory
+  products = [];
+  drafts = [];
+
+  // Clear password field
+  document.getElementById('loginPassword').value = '';
+
+  // Return to login screen
+  document.body.classList.remove('authenticated');
+  document.getElementById('loginScreen').style.display = 'block';
+
+  render();
+
+  alert('ออกจากระบบเรียบร้อยแล้ว');
+}
 
 async function loginUser() {
   const email = document.getElementById('loginEmail').value.trim();
