@@ -658,6 +658,69 @@ async function updateProduct() {
 }
 
 
+async function deleteProduct(id) {
+  const p = products.find(x => String(x.id) === String(id));
+
+  if (!p) {
+    alert('ไม่พบสินค้า');
+    return;
+  }
+
+  const confirmed = confirm(
+    'คุณต้องการลบสินค้า "' + p.name + '" ใช่หรือไม่?\n\n' +
+    'ข้อมูลที่จะถูกลบ:\n' +
+    '- ข้อมูลสินค้า\n' +
+    '- Affiliate Link\n' +
+    '- Content ที่เกี่ยวข้อง\n' +
+    '- คิวการโพสต์\n\n' +
+    'ไม่สามารถย้อนกลับได้'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      alert('กรุณาเข้าสู่ระบบใหม่');
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from('products')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', authData.user.id)
+      .select('id')
+      .single();
+
+    if (error || !data) {
+      alert('ลบสินค้าไม่สำเร็จ: ' +
+        (error?.message || 'ไม่พบสินค้า'));
+      return;
+    }
+
+    products = products.filter(
+      x => String(x.id) !== String(id)
+    );
+
+    drafts = drafts.filter(
+      x => String(x.productId) !== String(id)
+    );
+
+    cancelEdit();
+    save();
+
+    await loadProductsFromSupabase();
+
+    alert('ลบสินค้าเรียบร้อยแล้ว');
+
+  } catch (error) {
+    alert('เกิดข้อผิดพลาด: ' + error.message);
+  }
+}
+
 
 function copyText(id){
  const d=drafts.find(x=>x.id===id);
