@@ -469,7 +469,27 @@ function render(){
  document.getElementById('totalApproved').textContent=drafts.filter(x=>x.status==='approved').length;
 
  document.getElementById('productList').innerHTML=products.length?
- products.map(p=>`<div class="item"><b>${escapeHTML(p.name)}</b><p class="muted">${escapeHTML(p.platform)} · ${p.price?Number(p.price).toLocaleString()+' บาท':'ไม่ระบุราคา'}</p><button class="btn btn2" onclick="selectProduct(${p.id})">สร้าง Content</button></div>`).join(''):'ยังไม่มีสินค้า';
+ 
+products.map(p=>`
+  <div class="item">
+    <b>${escapeHTML(p.name)}</b>
+    <p class="muted">
+      ${escapeHTML(p.platform)} ·
+      ${p.price ? Number(p.price).toLocaleString()+' บาท' : 'ไม่ระบุราคา'}
+    </p>
+
+    <button class="btn btn2"
+      onclick="editProduct('${p.id}')">
+      ✏️ แก้ไขสินค้า
+    </button>
+
+    <button class="btn"
+      onclick="selectProduct('${p.id}')">
+      สร้าง Content
+    </button>
+  </div>
+`).join('')
+
 
  document.getElementById('productSelect').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
 
