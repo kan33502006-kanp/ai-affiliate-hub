@@ -115,6 +115,33 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 
 <footer>AI Affiliate Hub · Personal Edition · Version 1.0</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = "https://zmrnublpbjqspktoznnq.supabase.co/auth/v1/.well-known/jwks.json​";
+const SUPABASE_KEY = "sb_publishable_tfkTaY0aU5g0DxgzNC3BgA_dAREU2xb​";
+
+// Create Supabase Client
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Test connection
+async function testSupabaseConnection() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    alert("Connection Error: " + error.message);
+  } else {
+    alert("Supabase Connection Successful!");
+  }
+}
+
+testSupabaseConnection();
+
+
 <script>
 let products=JSON.parse(localStorage.getItem('products')||'[]');
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
