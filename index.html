@@ -484,7 +484,8 @@ function renderProductTable() {
    const tr = body.insertRow();
    [i+1,p.name,p.platform,p.price == null ? 'ไม่ระบุ' : Number(p.price).toLocaleString('th-TH')].forEach(v => { tr.insertCell().textContent = v; });
    const actions = tr.insertCell();
-   [['ดูข้อมูล',()=>alert([p.name,p.platform,p.price == null ? 'ไม่ระบุราคา' : p.price+' บาท',p.detail||'ไม่มีรายละเอียด',p.link||'ไม่มีลิงก์'].join('\n'))],['แก้ไข',()=>editProduct(p.id)],['สร้าง Content',()=>selectProduct(p.id)]].forEach(([label,fn])=>{const button=document.createElement('button');button.type='button';button.className='table-btn';button.textContent=label;button.onclick=fn;actions.appendChild(button);});
+   [['ดูข้อมูล',()=>alert([p.name,p.platform,p.price == null ? 'ไม่ระบุราคา' : p.price+' บาท',p.detail||'ไม่มีรายละเอียด',p.link||'ไม่มีลิงก์'].join('\n'))],['แก้ไข',()=>editProduct(p.id)],['สร้าง Content',()=>selectProduct(p.id)],
+['ลบ',()=>deleteProduct(p.id)]].forEach(([label,fn])=>{const button=document.createElement('button');button.type='button';button.className='table-btn';button.textContent=label;button.onclick=fn;actions.appendChild(button);});
  });
 }
 
