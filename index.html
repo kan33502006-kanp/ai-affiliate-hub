@@ -246,6 +246,7 @@ let products=JSON.parse(localStorage.getItem('products')||'[]');
 let drafts=JSON.parse(localStorage.getItem('drafts')||'[]');
 
 
+ 
 async function loadProductsFromSupabase() {
   const { data: authData, error: authError } =
     await supabaseClient.auth.getUser();
@@ -257,7 +258,7 @@ async function loadProductsFromSupabase() {
 
   const { data, error } = await supabaseClient
     .from('products')
-    .select('*')
+    .select('*, affiliate_links(affiliate_url, platform)')
     .eq('user_id', authData.user.id)
     .order('created_at', { ascending: false });
 
@@ -266,17 +267,24 @@ async function loadProductsFromSupabase() {
     return;
   }
 
+  const platformLabels = {
+    shopee: 'Shopee',
+    lazada: 'Lazada',
+    other: 'Other'
+  };
+
   products = data.map(p => ({
     id: p.id,
     name: p.name,
-    platform: p.platform,
+    platform: platformLabels[p.platform] || p.platform,
     price: p.price,
-    link: '',
+    link: p.affiliate_links?.[0]?.affiliate_url || '',
     detail: p.description || ''
   }));
 
   render();
 }
+
 
 
 function save(){
