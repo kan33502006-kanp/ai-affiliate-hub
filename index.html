@@ -473,36 +473,121 @@ async function addProduct() {
 }
 
 
-function generateContent(){
- const id=document.getElementById('productSelect').value;
- const p=products.find(x=>String(x.id)===id);
- if(!p){alert('กรุณาเพิ่มสินค้าก่อน');return}
- const name=p.name;
- const detail=p.detail||'สินค้าที่น่าสนใจ';
- const price=p.price != null?' ราคา '+Number(p.price).toLocaleString()+' บาท':'';
- const link=p.link||'[ใส่ลิงก์ Affiliate]';
 
- const types=[
- ['รีวิวแบบ Creator',`ช่วงนี้เจอ ${name} ที่น่าสนใจมาก 👀\n${detail}\n${price}\nใครกำลังมองหา ลองเข้าไปดูรายละเอียดก่อนได้เลย\n${link}\n\n#รีวิวสินค้า #Affiliate`],
- ['เล่าปัญหาและทางออก',`เคยเจอปัญหานี้กันไหม?\nถ้ากำลังมองหาตัวช่วย ลองดู ${name}\n${detail}\nรายละเอียดเพิ่มเติมอยู่ตรงนี้ 👇\n${link}`],
- ['แนว Viral / Hook',`เดี๋ยวนะ! ทำไมเพิ่งมาเจอสิ่งนี้ 😲\n${name}\n${detail}\nใครสนใจลองไปดูเองได้เลย\n${link}\n#ของดีบอกต่อ`],
- ['แนวให้ความรู้',`ก่อนเลือกซื้อ ${name} มีสิ่งที่ควรรู้!\n${detail}\n${price||'โปรดตรวจสอบราคาหน้าร้าน'}\nดูรายละเอียดสินค้าได้ที่\n${link}`],
- ['แนว Storytelling',`ตอนแรกก็ไม่ได้คิดว่าจะสนใจสินค้าชิ้นนี้...\nแต่พอเห็น ${name} ก็อยากลองศึกษารายละเอียดดู\n${detail}\nใครสนใจลองดูข้อมูลเพิ่มเติมได้ที่นี่\n${link}`]
- ];
+async function generateContent() {
 
- const newDrafts=types.map(t=>({
- id:Date.now()+Math.random(),
- productId:p.id,
- product:name,
- type:t[0],
- text:t[1],
- status:'pending'
- }));
- drafts.push(...newDrafts);
- save();
- alert('สร้าง Content ตัวอย่าง 5 รูปแบบแล้ว');
- showTab('approval');
+  const id = document.getElementById('productSelect').value;
+  const p = products.find(x => String(x.id) === String(id));
+
+  if (!p) {
+    alert('กรุณาเลือกสินค้าก่อน');
+    return;
+  }
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('กรุณาเข้าสู่ระบบใหม่');
+    return;
+  }
+
+  const name = p.name;
+  const detail = p.detail || 'โปรดตรวจสอบรายละเอียดสินค้า';
+  const price = p.price != null
+    ? Number(p.price).toLocaleString() + ' บาท'
+    : 'โปรดตรวจสอบราคาหน้าร้าน';
+
+  const link = p.link || '[ใส่ลิงก์ Affiliate]';
+
+  const types = [
+    {
+      type: 'รีวิวแบบ Creator',
+      hook: `ใครกำลังมองหา ${name} ลองดูตัวนี้ 👀`,
+      body: `${detail}\nราคา: ${price}`,
+      cta: 'ลองเข้าไปดูรายละเอียดเพิ่มเติมได้เลย',
+      hashtags: '#รีวิวสินค้า #Affiliate'
+    },
+    {
+      type: 'เล่าปัญหาและทางออก',
+      hook: `กำลังมองหาตัวช่วยอย่าง ${name} อยู่หรือเปล่า?`,
+      body: `${detail}\nราคา: ${price}`,
+      cta: 'ดูรายละเอียดเพิ่มเติมได้ที่นี่',
+      hashtags: '#ตัวช่วยดีๆ #Affiliate'
+    },
+    {
+      type: 'แนว Viral / Hook',
+      hook: `เดี๋ยวนะ! มาดู ${name} กัน 😲`,
+      body: `${detail}\nราคา: ${price}`,
+      cta: 'ใครสนใจลองเข้าไปดูได้เลย',
+      hashtags: '#ของดีบอกต่อ #Affiliate'
+    },
+    {
+      type: 'แนวให้ความรู้',
+      hook: `ก่อนเลือกซื้อ ${name} มีอะไรที่ควรรู้บ้าง?`,
+      body: `${detail}\nราคา: ${price}`,
+      cta: 'ตรวจสอบรายละเอียดก่อนตัดสินใจซื้อ',
+      hashtags: '#สาระน่ารู้ #แนะนำสินค้า'
+    },
+    {
+      type: 'แนว Storytelling',
+      hook: `ถ้ากำลังเลือกซื้อ ${name} จะเริ่มดูจากอะไรดี?`,
+      body: `ลองเริ่มจากข้อมูลเหล่านี้\n${detail}\nราคา: ${price}`,
+      cta: 'ศึกษารายละเอียดเพิ่มเติมได้ที่นี่',
+      hashtags: '#เล่าเรื่องสินค้า #Affiliate'
+    }
+  ];
+
+  const platformMap = {
+    'Shopee': 'shopee',
+    'Lazada': 'lazada',
+    'TikTok Shop': 'other',
+    'Other': 'other'
+  };
+
+  const newDrafts = types.map(t => ({
+    user_id: authData.user.id,
+    product_id: p.id,
+    content_type: t.type,
+    title: name + ' - ' + t.type,
+    hook: t.hook,
+    cta: t.cta,
+    hashtags: t.hashtags,
+    platform: platformMap[p.platform] || 'other',
+    status: 'draft',
+    content: [
+      t.hook,
+      t.body,
+      t.cta,
+      link,
+      t.hashtags,
+      'หมายเหตุ: ลิงก์ Affiliate อาจมีค่าคอมมิชชัน'
+    ].join('\n\n')
+  }));
+
+  const { error } = await supabaseClient
+    .from('content_drafts')
+    .insert(newDrafts);
+
+  if (error) {
+    alert('บันทึก Content ไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  const loaded = await loadDraftsFromSupabase();
+
+  if (!loaded) {
+    alert('บันทึก Content แล้ว แต่โหลดข้อมูลไม่สำเร็จ');
+    return;
+  }
+
+  render();
+
+  alert('สร้างและบันทึก Content ทั้ง 5 รูปแบบเรียบร้อยแล้ว');
+
+  showTab('approval');
 }
+
 
 function approve(id){
  const d=drafts.find(x=>x.id===id);
