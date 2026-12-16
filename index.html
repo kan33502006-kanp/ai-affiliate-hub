@@ -35,6 +35,28 @@ footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
 </head>
 <body>
 
+<div id="loginScreen" style="display:none;max-width:420px;margin:60px auto;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 20px #0002;color:#222">
+  <h2>🚀 AI Affiliate Hub</h2>
+  <h3>เข้าสู่ระบบ</h3>
+  <p>กรุณาเข้าสู่ระบบเพื่อจัดการข้อมูล Affiliate ของคุณ</p>
+
+  <label>อีเมล</label>
+  <input id="loginEmail" type="email" placeholder="อีเมลของคุณ"
+    style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box">
+
+  <label>รหัสผ่าน</label>
+  <input id="loginPassword" type="password" placeholder="รหัสผ่าน"
+    style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box">
+
+  <button onclick="loginUser()"
+    style="width:100%;padding:12px;background:#2563eb;color:white;border:0;border-radius:8px">
+    เข้าสู่ระบบ
+  </button>
+
+  <p id="loginMessage" style="color:#dc2626"></p>
+</div>
+
+
 <header>
 <h2>🚀 AI Affiliate Hub</h2>
 <p>Personal Affiliate Content Management System</p>
