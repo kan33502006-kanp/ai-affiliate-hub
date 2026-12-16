@@ -493,6 +493,7 @@ document.getElementById('productList').innerHTML = products.length
 
 
 
+
  document.getElementById('productSelect').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
 
  document.getElementById('approvalList').innerHTML=drafts.length?
